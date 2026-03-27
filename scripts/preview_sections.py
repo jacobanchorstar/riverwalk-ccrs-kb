@@ -28,8 +28,8 @@ def section_in_range(section: dict, start: int | None, end: int | None) -> bool:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Pretty-print KB sections for manual PDF comparison.")
-    ap.add_argument("kb_json", type=Path, help="Path to output/riverwalk_ccrs_kb.json")
+    ap = argparse.ArgumentParser(description="Pretty-print corpus sections for manual PDF comparison.")
+    ap.add_argument("corpus_json", type=Path, help="Path to output/riverwalk_ccrs_kb.json")
     ap.add_argument("--pages", help="Page filter (e.g., '4-6', '35', '-10', '50-').")
     ap.add_argument("--doc-type", help="Filter by doc_type (e.g., Declaration, Bylaws).")
     ap.add_argument("--section", help="Filter by section_number prefix (e.g., '1.', '10.2').")
@@ -37,8 +37,8 @@ def main() -> None:
 
     start, end = parse_page_range(args.pages)
 
-    kb = json.loads(args.kb_json.read_text(encoding="utf-8"))
-    sections = kb.get("sections", [])
+    corpus = json.loads(args.corpus_json.read_text(encoding="utf-8"))
+    sections = corpus.get("sections", [])
 
     for s in sections:
         if args.doc_type and s.get("doc_type") != args.doc_type:

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "riverwalk-ccrs-kb"
 version = "0.1.0"
-description = "OCR + parser to convert Riverwalk HOA CCRs/Bylaws PDF into a structured JSON knowledge base."
+description = "OCR + parser to convert the Riverwalk HOA CCRs/Bylaws PDF into a structured JSON corpus for a larger assistant knowledge base."
 authors = [{ name = "Jacob Anchorstar" }]
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,10 @@ dependencies = [
   "pdf2image",
   "pytesseract",
   "Pillow",
+  "fastapi>=0.116.0",
+  "uvicorn>=0.35.0",
+  "openai>=1.99.0",
+  "python-dotenv>=1.0.1",
 ]
 
 [tool.setuptools]
@@ -24,3 +28,8 @@ where = ["src"]
 [project.scripts]
 riverwalk-ccrs-build = "riverwalk_ccrs_kb.cli:main"
 riverwalk-ccrs-validate = "riverwalk_ccrs_kb.validate:main"
+riverwalk-ccrs-sources = "riverwalk_ccrs_kb.sources_cli:main"
+riverwalk-ccrs-assistant-serve = "riverwalk_ccrs_kb.assistant_api:serve_main"
+riverwalk-ccrs-assistant-ask = "riverwalk_ccrs_kb.assistant_cli:main"
+riverwalk-ccrs-gpt-export = "riverwalk_ccrs_kb.gpt_export:main"
+riverwalk-community-schedule = "riverwalk_ccrs_kb.community_schedule:main"

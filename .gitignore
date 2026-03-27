@@ -12,6 +12,7 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+.env
 
 # Local input/output files (do NOT commit)
 data/*.pdf

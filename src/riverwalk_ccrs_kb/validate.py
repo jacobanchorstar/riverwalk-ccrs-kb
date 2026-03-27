@@ -31,11 +31,11 @@ def _get(d: dict[str, Any], path: str) -> Any:
     return cur
 
 
-def validate_kb(path: Path) -> list[Issue]:
+def validate_corpus(path: Path) -> list[Issue]:
     issues: list[Issue] = []
-    kb = json.loads(path.read_text(encoding="utf-8"))
+    corpus = json.loads(path.read_text(encoding="utf-8"))
 
-    meta = kb.get("metadata")
+    meta = corpus.get("metadata")
     if not isinstance(meta, dict):
         return [Issue("ERROR", "META_MISSING", None, "Top-level metadata missing or not an object.")]
 
@@ -43,7 +43,7 @@ def validate_kb(path: Path) -> list[Issue]:
     if not isinstance(page_count, int) or page_count <= 0:
         issues.append(Issue("ERROR", "META_PAGECOUNT", None, f"metadata.page_count invalid: {page_count!r}"))
 
-    sections = kb.get("sections")
+    sections = corpus.get("sections")
     if not isinstance(sections, list) or not sections:
         issues.append(Issue("ERROR", "SECTIONS_MISSING", None, "Top-level sections missing or empty."))
         return issues
@@ -114,11 +114,11 @@ def validate_kb(path: Path) -> list[Issue]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="riverwalk-ccrs-validate")
-    p.add_argument("kb_json", help="Path to KB json (e.g., output/riverwalk_ccrs_kb.json)")
+    p.add_argument("corpus_json", help="Path to the CCRs/Bylaws corpus json (e.g., output/riverwalk_ccrs_kb.json)")
     p.add_argument("--fail-on-warn", action="store_true")
     args = p.parse_args()
 
-    issues = validate_kb(Path(args.kb_json))
+    issues = validate_corpus(Path(args.corpus_json))
     errors = [x for x in issues if x.level == "ERROR"]
     warns = [x for x in issues if x.level == "WARN"]
 
@@ -129,6 +129,11 @@ def main() -> None:
     print(f"\nSummary: {len(errors)} errors, {len(warns)} warnings, {len(issues)} total issues.")
     if errors or (args.fail_on_warn and warns):
         sys.exit(1)
+
+
+def validate_kb(path: Path) -> list[Issue]:
+    """Backward-compatible alias for validate_corpus."""
+    return validate_corpus(path)
 
 
 if __name__ == "__main__":
