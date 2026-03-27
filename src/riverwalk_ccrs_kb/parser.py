@@ -69,6 +69,13 @@ def split_title_and_body(after_num: str) -> Tuple[str, str]:
     if not text:
         return "", ""
 
+    # Definition lines frequently use quoted terms, e.g.
+    # “Voting Delegates” shall mean ...
+    # Keep only the quoted term as section title.
+    quoted = _split_quoted_title_prefix(text)
+    if quoted is not None:
+        return quoted
+
     colon_idx = text.find(":")
     if colon_idx != -1:
         title = _clean_section_title(text[:colon_idx])
@@ -82,6 +89,30 @@ def split_title_and_body(after_num: str) -> Tuple[str, str]:
         return title, rest
 
     return _clean_section_title(text), ""
+
+
+def _split_quoted_title_prefix(text: str) -> Tuple[str, str] | None:
+    if not text:
+        return None
+
+    quote_pairs = {
+        '"': '"',
+        "'": "'",
+        "“": "”",
+        "‘": "’",
+    }
+    start = text[0]
+    end_quote = quote_pairs.get(start)
+    if not end_quote:
+        return None
+
+    end_idx = text.find(end_quote, 1)
+    if end_idx == -1:
+        return None
+
+    title = _clean_section_title(text[: end_idx + 1])
+    rest = text[end_idx + 1 :].lstrip(" :;,-")
+    return title, rest
 
 
 def _clean_section_title(title: str) -> str:
@@ -284,6 +315,10 @@ def build_sections(page_texts: List[str]) -> List[Dict[str, Any]]:
         raw_text = "\n".join(s.pop("text_chunks"))
         cleaned = " ".join(raw_text.split())
         cleaned = cleaned.lstrip("| ").strip()
+        if not cleaned:
+            title = str(s.get("section_title", "")).strip().lower()
+            if "intentionally omitted" in title:
+                cleaned = "Intentionally omitted."
         s["text"] = cleaned
 
     _disambiguate_section_numbers(sections)
@@ -309,8 +344,8 @@ def _disambiguate_section_numbers(sections: List[Dict[str, Any]]) -> None:
         s["section_number"] = f"{s['section_number']}{letter}"
 
 
-def build_kb(page_texts: List[str]) -> Dict[str, Any]:
-    """Build the full JSON knowledge base structure."""
+def build_corpus(page_texts: List[str]) -> Dict[str, Any]:
+    """Build the JSON structure for the Riverwalk CCRs/Bylaws corpus."""
     sections = build_sections(page_texts)
     return {
         "metadata": {
@@ -323,9 +358,19 @@ def build_kb(page_texts: List[str]) -> Dict[str, Any]:
     }
 
 
-def write_kb_to_file(kb: Dict[str, Any], output_path: Path | None = None) -> None:
-    """Write the KB JSON to disk."""
+def write_corpus_to_file(corpus: Dict[str, Any], output_path: Path | None = None) -> None:
+    """Write the Riverwalk CCRs/Bylaws corpus JSON to disk."""
     out = output_path or OUTPUT_JSON
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(kb, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[KB] Wrote {len(kb.get('sections', []))} sections to {out}")
+    out.write_text(json.dumps(corpus, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[Corpus] Wrote {len(corpus.get('sections', []))} sections to {out}")
+
+
+def build_kb(page_texts: List[str]) -> Dict[str, Any]:
+    """Backward-compatible alias for build_corpus."""
+    return build_corpus(page_texts)
+
+
+def write_kb_to_file(kb: Dict[str, Any], output_path: Path | None = None) -> None:
+    """Backward-compatible alias for write_corpus_to_file."""
+    write_corpus_to_file(kb, output_path)

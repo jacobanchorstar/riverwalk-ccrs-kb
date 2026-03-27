@@ -3,7 +3,7 @@ from pathlib import Path
 # Path to the Riverwalk CCRs / Bylaws PDF (relative to repo root)
 PDF_PATH = Path("data/Riverwalk_CCRs.pdf")
 
-# Where the generated JSON knowledge base will be written
+# Where the generated CCRs/Bylaws corpus JSON will be written
 OUTPUT_JSON = Path("output/riverwalk_ccrs_kb.json")
 
 # Cache file for OCR'd page texts to avoid re-running Tesseract
